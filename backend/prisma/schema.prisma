@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(STUDENT) // ADMIN ou STUDENT
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  enrollments  Enrollment[]
+}
+
+model Formation {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  capacity    Int      @default(30)
+  startDate   DateTime
+  endDate     DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id          String   @id @default(uuid())
+  studentId   String
+  formationId String
+  enrolledAt  DateTime @default(now())
+
+  student   User      @relation(fields: [studentId], references: [id], onDelete: CASCADE)
+  formation Formation @relation(fields: [formationId], references: [id], onDelete: CASCADE)
+
+  @@unique([studentId]) // Un étudiant ne peut s'inscrire qu'à une seule formation
+  @@index([formationId])
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
